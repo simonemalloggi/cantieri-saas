@@ -1,0 +1,21 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getSession, homeFor } from "@/lib/auth";
+import { CompanyForm } from "./company-form";
+
+/** Completa l'attivazione dopo la conferma email: crea l'azienda se l'utente non ne ha una. */
+export default async function CompanySetupPage() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect("/login");
+  const s = await getSession();
+  if (s) redirect(homeFor(s.role));
+  const meta = data.user.user_metadata as { full_name?: string; company_name?: string };
+  return (
+    <>
+      <h1 className="text-xl font-bold text-ink-900">Ultimo passo</h1>
+      <p className="mt-1 text-sm text-ink-500">Conferma i dati della tua impresa.</p>
+      <div className="mt-6"><CompanyForm defaultCompany={meta.company_name ?? ""} defaultName={meta.full_name ?? ""} /></div>
+    </>
+  );
+}

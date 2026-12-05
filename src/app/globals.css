@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-50: #f6f7f8;
+  --color-ink-100: #eceef0;
+  --color-ink-200: #d7dbdf;
+  --color-ink-300: #b4bcc3;
+  --color-ink-400: #87929c;
+  --color-ink-500: #5b6770;
+  --color-ink-600: #45515a;
+  --color-ink-700: #333e47;
+  --color-ink-800: #26303a;
+  --color-ink-900: #1f2a33;
+  --color-ink-950: #121a20;
+
+  --color-brand-50: #fdf4ea;
+  --color-brand-100: #fbe5cc;
+  --color-brand-200: #f6c896;
+  --color-brand-300: #f0a65c;
+  --color-brand-400: #ea8f37;
+  --color-brand-500: #e07a1f;
+  --color-brand-600: #c26313;
+  --color-brand-700: #9c4c12;
+  --color-brand-800: #7d3d15;
+  --color-brand-900: #663314;
+
+  --color-ok: #2f8a55;
+  --color-warn: #c9930f;
+  --color-bad: #c2453a;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-ink-50 text-ink-900 antialiased; font-family: var(--font-sans); }
+::selection { @apply bg-brand-200; }
+
+/* Numeri allineati nelle tabelle */
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
