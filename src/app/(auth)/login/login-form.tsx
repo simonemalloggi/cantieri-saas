@@ -16,7 +16,11 @@ export function LoginForm({ next, initialError, user }: { next?: string; initial
     setLoading(true);
     setError("");
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    // Forma breve per gli operai: "utente@impresa" diventa "utente@impresa.cantiere.local"
+    let login = email.trim().toLowerCase();
+    const at = login.indexOf("@");
+    if (at > 0 && !login.slice(at + 1).includes(".")) login = `${login}.cantiere.local`;
+    const { error } = await supabase.auth.signInWithPassword({ email: login, password });
     if (error) {
       setLoading(false);
       setError(error.message.includes("Email not confirmed") ? "Conferma prima l'email che ti abbiamo inviato." : "Email o password non corretti.");
@@ -31,7 +35,7 @@ export function LoginForm({ next, initialError, user }: { next?: string; initial
     <form onSubmit={submit} className="space-y-4">
       {error && <Alert tone="red">{error}</Alert>}
       <Field label="Email o nome utente">
-        <Input type="text" autoCapitalize="none" autoCorrect="off" autoComplete="username" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@impresa.it" />
+        <Input type="text" autoCapitalize="none" autoCorrect="off" autoComplete="username" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@impresa.it oppure utente@impresa" />
       </Field>
       <Field label="Password">
         <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

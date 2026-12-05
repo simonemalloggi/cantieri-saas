@@ -1,10 +1,19 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession, homeFor } from "@/lib/auth";
 import { CompanyForm } from "./company-form";
 
 /** Completa l'attivazione dopo la conferma email: crea l'azienda se l'utente non ne ha una. */
-export default async function CompanySetupPage() {
+export default function CompanySetupPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-ink-500">Caricamento…</p>}>
+      <CompanySetup />
+    </Suspense>
+  );
+}
+
+async function CompanySetup() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");

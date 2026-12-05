@@ -1,9 +1,27 @@
+import { Suspense } from "react";
 import { requireOffice } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/shell/sidebar";
 import { addDaysISO, todayISO } from "@/lib/format";
 
-export default async function OfficeLayout({ children }: { children: React.ReactNode }) {
+export default function OfficeLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<ShellFallback />}>
+      <OfficeShell>{children}</OfficeShell>
+    </Suspense>
+  );
+}
+
+function ShellFallback() {
+  return (
+    <div className="min-h-dvh">
+      <div className="fixed inset-y-0 left-0 hidden w-64 bg-ink-900 lg:block" />
+      <div className="h-14 bg-ink-900 lg:hidden" />
+    </div>
+  );
+}
+
+async function OfficeShell({ children }: { children: React.ReactNode }) {
   const s = await requireOffice();
   const supabase = await createClient();
   const soon = addDaysISO(todayISO(), 15);
@@ -17,7 +35,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   const pending = (p1.count ?? 0) + (p2.count ?? 0) + (p3.count ?? 0) + (p4.count ?? 0);
   const trialDaysLeft =
     s.company.plan === "trial" && s.company.trial_ends_at
-      ? Math.max(0, Math.ceil((new Date(s.company.trial_ends_at).getTime() - Date.now()) / 86400000))
+      ? Math.max(0, Math.ceil((new Date(s.company.trial_ends_at).getTime() - new Date(todayISO() + "T00:00:00").getTime()) / 86400000))
       : null;
 
   return (

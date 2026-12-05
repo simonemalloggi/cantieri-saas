@@ -1660,6 +1660,14 @@ export type Database = {
       auth_company_id: { Args: Record<PropertyKey, never>; Returns: string }
       auth_role: { Args: Record<PropertyKey, never>; Returns: string }
       company_dashboard: { Args: { p_include_closed?: boolean }; Returns: Json }
+      company_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          last_sign_in_at: string
+          login: string
+        }[]
+      }
       create_company: {
         Args: { p_company_name: string; p_full_name: string }
         Returns: string

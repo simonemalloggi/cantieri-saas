@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/login", "/registrati", "/prezzi", "/privacy", "/termini", "/auth", "/api/stripe/webhook", "/offline"];
+const PUBLIC_PATHS = ["/", "/login", "/registrati", "/prezzi", "/privacy", "/termini", "/auth", "/api/stripe/webhook", "/offline", "/dpa", "/contatti", "/sitemap.xml", "/robots.txt", "/opengraph-image"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || (p !== "/" && pathname.startsWith(p + "/")));

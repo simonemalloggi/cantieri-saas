@@ -79,8 +79,8 @@ export function Sidebar({ companyName, userName, role, badges, trialDaysLeft }: 
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{content}</aside>
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-ink-900 px-4 py-3 lg:hidden">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{content}</aside>
+      <div className="no-print sticky top-0 z-30 flex items-center justify-between bg-ink-900 px-4 py-3 lg:hidden">
         <div className="flex items-center gap-2 text-white"><Logo className="h-7 w-7" /><span className="text-sm font-bold">{APP_NAME}</span></div>
         <button onClick={() => setOpen(true)} className="rounded p-2 text-white" aria-label="Apri menu"><Menu className="h-5 w-5" /></button>
       </div>
