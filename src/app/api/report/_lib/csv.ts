@@ -6,7 +6,9 @@ const fmtNumber = (n: number, decimals = 2) => n.toFixed(decimals).replace(".", 
 export function csvCell(v: Cell, decimals = 2): string {
   if (v == null) return "";
   if (typeof v === "number") return Number.isFinite(v) ? fmtNumber(v, decimals) : "";
-  const s = String(v);
+  let s = String(v);
+  // Evita che Excel interpreti come formula testi scritti dal cantiere (=, +, -, @)
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

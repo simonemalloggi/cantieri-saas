@@ -12,7 +12,7 @@ const bodySchema = z.object({ expense_id: z.guid() });
 export async function POST(request: Request) {
   const ctx = await apiGuard();
   if (ctx instanceof Response) return ctx;
-  const { supabase } = ctx;
+  const { supabase, session } = ctx;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Richiesta non valida: manca expense_id");
@@ -20,6 +20,10 @@ export async function POST(request: Request) {
   const { data: exp, error } = await supabase.from("expenses").select("*").eq("id", parsed.data.expense_id).maybeSingle();
   if (error) return jsonError("Impossibile leggere la spesa", 500);
   if (!exp) return jsonError("Spesa non trovata", 404);
+  // Dal cantiere la lettura parte una sola volta, sulle proprie spese appena inviate; rileggere è compito dell'ufficio.
+  if (!session.isOffice && (exp.created_by !== session.userId || exp.ocr_status !== "pending")) {
+    return jsonError("Lettura automatica già eseguita: la rilegge l'ufficio", 409);
+  }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return Response.json({ skipped: true, reason: "Lettura automatica non configurata" });

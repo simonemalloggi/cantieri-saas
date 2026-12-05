@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next") ?? "/home";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/home";
+  const next = /^\/(?![\/\\])/.test(nextParam) && !/[\\\s]/.test(nextParam) ? nextParam : "/home";
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);

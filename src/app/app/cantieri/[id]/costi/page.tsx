@@ -55,6 +55,7 @@ async function Costs({ params, searchParams }: { params: P; searchParams: SP }) 
     supabase.from("cost_rates").select("employee_id, vehicle_id, hourly_cost, valid_from"),
   ]);
   const failed = [ts, eq, mu, ex, wt].some((r) => r.error);
+  const truncated = [ts, eq, mu, ex, wt].some((r) => (r.data?.length ?? 0) >= 1000);
   const rate = makeRateLookup((rates.data ?? []) as Rate[]);
   const ok = (s: string) => s !== "rejected";
 
@@ -116,6 +117,7 @@ async function Costs({ params, searchParams }: { params: P; searchParams: SP }) 
       </Card>
 
       {failed && <Alert tone="red">Alcuni dati non sono stati caricati. Riprova.</Alert>}
+      {truncated && <Alert tone="amber">Sono mostrate solo le 1000 registrazioni più recenti per sezione: i totali potrebbero essere parziali. Restringi il periodo con i filtri.</Alert>}
       {pendingAll > 0 && (
         <Alert tone="amber">
           {pendingAll} registrazioni del periodo sono ancora da validare e sono già incluse nei totali.{" "}

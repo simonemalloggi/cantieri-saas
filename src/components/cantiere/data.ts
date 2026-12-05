@@ -40,17 +40,31 @@ export type CurvePoint = { day: string; actual: number | null; planned: number }
  * (budget di ogni fase distribuito linearmente sulle sue date previste, o su quelle del cantiere).
  * Stessa logica di site_actual_costs: esclusi i rifiutati, DDT collegati a fattura non contati.
  */
+/** Legge tutte le pagine di una query (blocchi da 1000 righe). */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<{ data: T[] }> {
+  const size = 1000;
+  const out: T[] = [];
+  for (let i = 0; i < 200; i++) {
+    const { data, error } = await page(i * size, i * size + size - 1);
+    if (error || !data) break;
+    out.push(...data);
+    if (data.length < size) break;
+  }
+  return { data: out };
+}
+
 export async function getCostCurve(site: {
   id: string; start_date: string | null; planned_end_date: string | null; actual_end_date: string | null;
 }): Promise<CurvePoint[]> {
   const supabase = await createClient();
   const id = site.id;
+  // PostgREST restituisce al massimo 1000 righe per richiesta: si legge a pagine
   const [ts, eq, mu, ex, wt, rates, phases, lines] = await Promise.all([
-    supabase.from("timesheets").select("work_date, hours, employee_id").eq("site_id", id).neq("status", "rejected"),
-    supabase.from("equipment_usage").select("work_date, hours, vehicle_id").eq("site_id", id).neq("status", "rejected"),
-    supabase.from("material_usage").select("work_date, quantity, unit_price, material:materials(default_price)").eq("site_id", id).neq("status", "rejected"),
-    supabase.from("expenses").select("doc_date, created_at, amount").eq("site_id", id).neq("status", "rejected").is("linked_invoice_id", null),
-    supabase.from("waste_transfers").select("transfer_date, cost").eq("site_id", id),
+    allRows((a, b) => supabase.from("timesheets").select("work_date, hours, employee_id").eq("site_id", id).neq("status", "rejected").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("equipment_usage").select("work_date, hours, vehicle_id").eq("site_id", id).neq("status", "rejected").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("material_usage").select("work_date, quantity, unit_price, material:materials(default_price)").eq("site_id", id).neq("status", "rejected").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("expenses").select("doc_date, created_at, amount").eq("site_id", id).neq("status", "rejected").is("linked_invoice_id", null).order("id").range(a, b)),
+    allRows((a, b) => supabase.from("waste_transfers").select("transfer_date, cost").eq("site_id", id).order("id").range(a, b)),
     supabase.from("cost_rates").select("employee_id, vehicle_id, hourly_cost, valid_from"),
     supabase.from("site_phases").select("id, planned_start, planned_end").eq("site_id", id),
     supabase.from("site_budget_lines").select("phase_id, category, amount").eq("site_id", id).neq("category", "revenue"),

@@ -19,6 +19,19 @@ async function CompanySetup() {
   if (!data.user) redirect("/login");
   const s = await getSession();
   if (s) redirect(homeFor(s.role));
+  // Profilo esistente ma disattivato dal titolare: niente nuova azienda
+  const { data: existing } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  if (existing) {
+    return (
+      <>
+        <h1 className="text-xl font-bold text-ink-900">Accesso disattivato</h1>
+        <p className="mt-2 text-sm text-ink-600">Il tuo account è stato disattivato. Rivolgiti al titolare dell&apos;impresa per riattivarlo.</p>
+        <form action="/auth/logout" method="post" className="mt-6">
+          <button type="submit" className="text-sm font-semibold text-brand-600 hover:underline">Esci</button>
+        </form>
+      </>
+    );
+  }
   const meta = data.user.user_metadata as { full_name?: string; company_name?: string };
   return (
     <>

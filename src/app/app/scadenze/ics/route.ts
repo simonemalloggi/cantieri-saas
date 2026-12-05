@@ -20,7 +20,7 @@ export async function GET() {
     ...(sites.data ?? []).map((x) => [x.id, x.name] as [string, string]),
   ]);
 
-  const esc = (t: string) => t.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\;");
+  const esc = (t: string) => t.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
   // righe max 75 ottetti (RFC 5545): piega in modo semplice
   const fold = (line: string) => {
     const out: string[] = [];

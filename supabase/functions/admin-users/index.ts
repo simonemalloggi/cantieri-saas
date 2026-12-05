@@ -70,7 +70,8 @@ Deno.serve(async (req) => {
       if (pErr) { await admin.auth.admin.deleteUser(uid); return json({ error: pErr.message }, 400); }
       if (employeeId) {
         const { data: emp } = await admin.from("employees").select("id, company_id, profile_id").eq("id", employeeId).single();
-        if (!emp || emp.company_id !== me.company_id) return json({ error: "Dipendente non valido" }, 400);
+        if (!emp || emp.company_id !== me.company_id) { await admin.auth.admin.deleteUser(uid); return json({ error: "Dipendente non valido" }, 400); }
+        if (emp.profile_id) { await admin.auth.admin.deleteUser(uid); return json({ error: "Questo dipendente ha già un accesso" }, 400); }
         await admin.from("employees").update({ profile_id: uid }).eq("id", employeeId);
       } else {
         await admin.from("employees").insert({ company_id: me.company_id, profile_id: uid, full_name: fullName });

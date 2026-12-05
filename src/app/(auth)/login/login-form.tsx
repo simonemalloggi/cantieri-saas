@@ -26,7 +26,7 @@ export function LoginForm({ next, initialError, user }: { next?: string; initial
       setError(error.message.includes("Email not confirmed") ? "Conferma prima l'email che ti abbiamo inviato." : "Email o password non corretti.");
       return;
     }
-    const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";
+    const safeNext = next && /^\/(?![\/\\])/.test(next) && !/[\\\s]/.test(next) ? next : "/home";
     router.replace(safeNext);
     router.refresh();
   }

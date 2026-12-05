@@ -9,9 +9,7 @@ type SP = Promise<{ next?: string; error?: string; u?: string }>;
 
 async function FormWithParams({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  return <Suspense fallback={<LoginForm />}>
-          <FormWithParams searchParams={searchParams} />
-        </Suspense>;
+  return <LoginForm next={sp.next} initialError={sp.error} user={sp.u} />;
 }
 
 export default function LoginPage({ searchParams }: { searchParams: SP }) {
